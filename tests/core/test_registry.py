@@ -546,6 +546,8 @@ class TestMessageRegistry:
             fourth_field: Inner = Field(
                 validation_alias=AliasChoices(AliasPath("x", "y"), "fourth")
             )
+            fifth_field: Inner = Field(validation_alias=AliasPath("x"))
+            plain_field: int = Field(validation_alias="plain")
 
         registry = MessageRegistry()
         registry.build_message_schema(AliasedPayload, "TestConsumer")
@@ -554,7 +556,15 @@ class TestMessageRegistry:
         properties = schema["properties"]
         inner_ref = {"$ref": "#/components/schemas/Inner"}
 
-        assert set(properties) == {"myField", "other", "third", "fourth"}
-        for key in properties:
+        assert set(properties) == {
+            "myField",
+            "other",
+            "third",
+            "fourth",
+            "fifth_field",
+            "plain",
+        }
+        for key in set(properties) - {"plain"}:
             assert properties[key] == inner_ref
+        assert properties["plain"]["type"] == "integer"
         assert set(schema["required"]) == set(properties)

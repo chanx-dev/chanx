@@ -11,7 +11,7 @@ from types import UnionType
 from typing import Any, TypeAlias, Union, cast, get_args, get_origin, get_type_hints
 
 import humps
-from pydantic import AliasChoices, AliasPath, BaseModel
+from pydantic import AliasChoices, BaseModel
 from pydantic.fields import FieldInfo
 
 from chanx.asyncapi.type_defs import SchemaObject, normalize_discriminators
@@ -59,15 +59,10 @@ def get_schema_property_name(name: str, field: FieldInfo | None) -> str:
     )
     if isinstance(alias, str):
         return alias
-    if isinstance(alias, AliasPath):
-        paths = [alias.convert_to_aliases()]
-    elif isinstance(alias, AliasChoices):
-        paths = alias.convert_to_aliases()
-    else:
-        return name
-    for path in paths:
-        if len(path) == 1 and isinstance(path[0], str):
-            return path[0]
+    if isinstance(alias, AliasChoices):
+        for path in alias.convert_to_aliases():
+            if len(path) == 1 and isinstance(path[0], str):
+                return path[0]
     return name
 
 
