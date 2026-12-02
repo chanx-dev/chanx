@@ -38,7 +38,7 @@ def clean_consumer_name(consumer_name: str) -> str:
     return consumer_name.removesuffix("Consumer")
 
 
-def get_schema_property_name(name: str, field: FieldInfo | None) -> str:
+def get_schema_property_name(name: str, field: FieldInfo) -> str:
     """
     Get the key pydantic uses for a field in a validation-mode JSON schema.
 
@@ -47,13 +47,11 @@ def get_schema_property_name(name: str, field: FieldInfo | None) -> str:
 
     Args:
         name: The field's Python name
-        field: The field's info, or None if it is not a model field
+        field: The field's info
 
     Returns:
         The property name used in the model's JSON schema
     """
-    if field is None:
-        return name
     alias = (
         field.validation_alias if field.validation_alias is not None else field.alias
     )
@@ -316,7 +314,7 @@ class MessageRegistry:
 
         if ref_fields:
             for ref in ref_fields:
-                key = get_schema_property_name(ref, model_fields.get(ref))
+                key = get_schema_property_name(ref, model_fields[ref])
                 properties[key] = {"$ref": self.schemas[model_type_fields[ref]]}
 
         # Recursively update all $ref pointers and discriminator mappings
@@ -362,13 +360,18 @@ class MessageRegistry:
         normalize_discriminators(model_schema)
         self._update_schema_title(model_schema, concrete_type, consumer_name)
 
-        # Process field types
-        model_type_fields = get_type_hints(concrete_type)
+        # Process field types, leaving out private attributes and class variables
+        model_fields = concrete_type.model_fields
+        model_type_fields = {
+            name: hint
+            for name, hint in get_type_hints(concrete_type).items()
+            if name in model_fields
+        }
         ref_fields = self._process_field_types(model_type_fields, consumer_name)
 
         # Update references
         self._update_schema_references(
-            model_schema, ref_fields, model_type_fields, concrete_type.model_fields
+            model_schema, ref_fields, model_type_fields, model_fields
         )
 
         # Store the schema

@@ -5,11 +5,18 @@ Tests the message registry functionality.
 """
 
 import json
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
 from chanx.core.registry import MessageRegistry
 from chanx.messages.base import BaseMessage
-from pydantic import AliasChoices, AliasPath, BaseModel, ConfigDict, Field
+from pydantic import (
+    AliasChoices,
+    AliasPath,
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+)
 from pydantic.alias_generators import to_camel
 from typing_extensions import TypedDict
 
@@ -547,6 +554,9 @@ class TestMessageRegistry:
                 validation_alias=AliasChoices(AliasPath("x", "y"), "fourth")
             )
             fifth_field: Inner = Field(validation_alias=AliasPath("x"))
+            sixth_field: Inner = Field(
+                validation_alias=AliasChoices(AliasPath("x", "y"), AliasPath("z", 0))
+            )
             plain_field: int = Field(validation_alias="plain")
 
         registry = MessageRegistry()
@@ -562,9 +572,34 @@ class TestMessageRegistry:
             "third",
             "fourth",
             "fifth_field",
+            "sixth_field",
             "plain",
         }
         for key in set(properties) - {"plain"}:
             assert properties[key] == inner_ref
         assert properties["plain"]["type"] == "integer"
         assert set(schema["required"]) == set(properties)
+
+    def test_build_messages_skips_private_attributes(self) -> None:
+        """Private attributes and class variables stay out of the schema."""
+
+        class Inner(BaseModel):
+            a: str
+
+        class Hidden(BaseModel):
+            b: str
+
+        class PrivatePayload(BaseModel):
+            shared: ClassVar[Hidden | None] = None
+
+            inner: Inner
+            _cache: Hidden = PrivateAttr(default_factory=lambda: Hidden(b="x"))
+            _other: Hidden | None = PrivateAttr(default=None)
+
+        registry = MessageRegistry()
+        registry.build_message_schema(PrivatePayload, "TestConsumer")
+
+        schema = registry.schema_objects["PrivatePayload"]
+
+        assert set(schema["properties"]) == {"inner"}
+        assert "Hidden" not in registry.schema_objects
