@@ -1,3 +1,10 @@
+## v2.15.1 (2026-12-03)
+
+### Fix
+
+- **asyncapi**: keep private attributes out of message schemas
+- **asyncapi**: key model-typed fields by their alias in message schemas (#23)
+
 ## v2.15.0 (2026-11-10)
 
 ### Feat
