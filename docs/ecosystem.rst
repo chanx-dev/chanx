@@ -1,7 +1,7 @@
 Ecosystem
 =========
 
-This package, chanx, is the Python server. Three companion projects build on the protocol and the AsyncAPI
+This package, chanx, is the Python server. Four companion projects build on the protocol and the AsyncAPI
 schema it generates.
 
 chanx-js: TypeScript clients and servers
@@ -54,7 +54,23 @@ chanx-go: Go servers and clients
 
 .. code-block:: bash
 
-    go run go.chanx.dev/cmd/chanx-codegen@latest -o ./chatclient http://localhost:8000/asyncapi.json
+    go run go.chanx.dev/v2/cmd/chanx-codegen@latest -o ./chatclient http://localhost:8000/asyncapi.json
+
+chanx-rs: Rust servers and clients
+----------------------------------
+
+`chanx-rs <https://rs.chanx.dev/>`_ implements the same protocol in Rust:
+
+- **Server**: messages are structs and a consumer is an ``impl`` block of handler methods,
+  on axum, actix-web, warp, poem, salvo, Rocket or hyper. It emits the same AsyncAPI
+  document as chanx, and its Redis layers share groups with chanx processes.
+- **Client**: ``chanx-codegen`` turns any chanx server's AsyncAPI schema into a typed Rust
+  client.
+
+.. code-block:: bash
+
+    cargo install chanx-codegen
+    curl -s http://localhost:8000/asyncapi.json | chanx-codegen -o src/chat_client -
 
 chanx-kit: copy-in components
 -----------------------------

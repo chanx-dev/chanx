@@ -57,8 +57,9 @@ From that, chanx gives you:
 - **AsyncAPI 3.0 docs.** A spec and an interactive docs page, generated from your
   handlers, so the contract the frontend reads is the code that runs.
 - **Typed clients.** Generate a Python client, a TypeScript client with React, Vue,
-  Svelte and Solid bindings via [chanx-js](https://js.chanx.dev/), or a
-  Go client via [chanx-go](https://go.chanx.dev/).
+  Svelte and Solid bindings via [chanx-js](https://js.chanx.dev/), a Go client via
+  [chanx-go](https://go.chanx.dev/), or a Rust client via
+  [chanx-rs](https://rs.chanx.dev/).
 - **Testing and auth.** Test communicators for both frameworks, and authenticators that
   reuse your DRF permission classes on Django.
 - **Static typing throughout.** Checked with mypy and pyright in strict mode, so handler
@@ -190,6 +191,9 @@ chanx generate-client --schema http://localhost:8000/asyncapi.json --output ./ch
 - **[chanx-go](https://go.chanx.dev/)**: the Go implementation, for net/http, gin, echo
   and Fiber servers, with a typed Go client generator. Go and Python processes can share
   one Redis layer.
+- **[chanx-rs](https://rs.chanx.dev/)**: the Rust implementation, for axum, actix-web, warp,
+  poem, salvo, Rocket and hyper servers, with a typed Rust client generator. Rust and
+  Python processes can share one Redis layer.
 - **[chanx-kit](https://kit.chanx.dev/)**: copy-in components built on
   chanx (notifications, chat with history, presence, agent streaming, voice), in the
   spirit of shadcn/ui.

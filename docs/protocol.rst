@@ -3,8 +3,8 @@ Wire Protocol
 
 This page specifies what chanx sends over the socket and through the channel layer. You
 do not need it to use chanx; it is for people writing a client by hand, implementing
-the protocol in another language (as `chanx-js <https://js.chanx.dev/>`_
-and `chanx-go <https://go.chanx.dev/>`_ do), or debugging traffic.
+the protocol in another language (as `chanx-js <https://js.chanx.dev/>`_,
+`chanx-go <https://go.chanx.dev/>`_ and `chanx-rs <https://rs.chanx.dev/>`_ do), or debugging traffic.
 
 Examples use the defaults: the discriminator field is ``action`` and camelization is off.
 
@@ -390,3 +390,5 @@ Implementations
   Node server that implement this protocol and can share a Redis layer with chanx.
 - `chanx-go <https://go.chanx.dev/>`_: Go servers on net/http, gin, echo and Fiber, and
   generated Go clients, sharing the same Redis layer.
+- `chanx-rs <https://rs.chanx.dev/>`_: Rust servers on axum, actix-web, warp, poem, salvo,
+  Rocket and hyper, and generated Rust clients, sharing the same Redis layer.
