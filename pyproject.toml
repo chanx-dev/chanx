@@ -124,7 +124,7 @@ license = {file = "LICENSE"}
 name = "chanx"
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
-version = "2.15.1"
+version = "201.0.0"
 
 [project.optional-dependencies]
 channels = [
@@ -173,6 +173,7 @@ gpg_sign = true
 major_version_zero = false
 name = "cz_conventional_commits"
 pre_bump_hooks = [
+  "scripts/check_version.sh",
   "scripts/update_lock.sh"
 ]
 tag_format = "v$version"

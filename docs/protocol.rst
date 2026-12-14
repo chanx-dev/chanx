@@ -6,6 +6,8 @@ do not need it to use chanx; it is for people writing a client by hand, implemen
 the protocol in another language (as `chanx-js <https://js.chanx.dev/>`_,
 `chanx-go <https://go.chanx.dev/>`_ and `chanx-rs <https://rs.chanx.dev/>`_ do), or debugging traffic.
 
+This is contract 2: see :ref:`Version Numbers <version-numbers>`.
+
 Examples use the defaults: the discriminator field is ``action`` and camelization is off.
 
 Frames

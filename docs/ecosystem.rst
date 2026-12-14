@@ -37,7 +37,7 @@ TypeScript, on both ends:
 
 It speaks chanx's :doc:`wire protocol <protocol>` directly: the envelope, replies matched to requests by
 ``ref``, topic subscriptions that resume after a reconnect, and one shared socket for a
-channel's topics. Requests on plain channels need chanx 2.11.2 or later.
+channel's topics. Requests on plain channels need chanx 2.11.2 or later, which every 201.x is.
 
 For a Python client, use the built-in :doc:`user-guide/client-generator`.
 

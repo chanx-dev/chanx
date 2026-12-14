@@ -265,6 +265,36 @@ cz commit
 
 This ensures that all commits follow the [Conventional Commits](https://www.conventionalcommits.org/) format.
 
+Mark a breaking change to the Python API with `!` after the type (`feat!: ...`) or a
+`BREAKING CHANGE:` footer. Deprecating and adding is preferred to breaking.
+
+## Versions and releases
+
+Maintainers only. The major version is `contract * 100 + api`: 201 is chanx contract 2,
+API 1. [chanx.dev](https://chanx.dev/#versions) explains the scheme.
+
+| Commits since the last release | `cz bump` gives |
+| --- | --- |
+| `fix`, `perf` | the next patch: 201.4.2 → 201.4.3 |
+| `feat` | the next minor: 201.4.2 → 201.5.0 |
+| a breaking change | the next API: 201.4.2 → 202.0.0 |
+
+```bash
+cz bump --dry-run     # the version and the changelog section
+cz bump               # a signed commit and the tag vX.Y.Z
+git push origin main --follow-tags
+```
+
+The tag starts the Publish workflow, which releases to PyPI and GitHub.
+
+`scripts/check_version.sh` runs before each bump and refuses a major ending in 00 and a
+change of contract. A new contract is released by every implementation together
+([how](https://chanx.dev/#versions)); here that is:
+
+```bash
+CHANX_NEW_CONTRACT=1 cz bump 301.0.0
+```
+
 ## Creating a Pull Request
 
 When creating a pull request:

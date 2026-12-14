@@ -1,3 +1,9 @@
+## v201.0.0 (2026-12-15)
+
+No code changes since v2.15.1. The version number now carries the chanx contract in the
+hundreds of the major: 201 is contract 2, API 1. Replace `chanx<3` in your requirements
+with `chanx>=201,<202`. See [chanx.dev/#versions](https://chanx.dev/#versions).
+
 ## v2.15.1 (2026-12-03)
 
 ### Fix

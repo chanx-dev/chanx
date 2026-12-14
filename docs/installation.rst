@@ -89,6 +89,22 @@ No CLI tools, no server dependencies - just what's needed to run the generated c
     # or
     pip install -e ".[fast_channels]"  # For FastAPI
 
+.. _version-numbers:
+
+Version Numbers
+---------------
+
+The major version is ``contract * 100 + api``: 201 is chanx contract 2, API 1. Packages
+with the same contract interoperate, in any language. The API number counts this
+package's own breaking changes, so stay on one API in your requirements:
+
+.. code-block:: text
+
+    chanx[channels]>=201,<202
+
+Versions below 100, such as 2.15.1, are contract 2 as well.
+`chanx.dev <https://chanx.dev/#versions>`_ explains the scheme.
+
 Framework Setup
 ---------------
 

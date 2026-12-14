@@ -75,6 +75,9 @@ pip install "chanx[fast_channels]"   # FastAPI, Starlette and other ASGI framewo
 Python 3.11 to 3.13. Optional extras: `chanx[cli]` for the client generator,
 `chanx[client]` to run generated Python clients.
 
+The major version is `contract * 100 + api`: 201 is chanx contract 2, API 1
+([how versions work](https://chanx.dev/#versions)).
+
 ## Quick start
 
 A room chat on FastAPI in one file. Save it as `main.py`:
