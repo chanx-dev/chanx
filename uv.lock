@@ -427,7 +427,7 @@ wheels = [
 
 [[package]]
 name = "chanx"
-version = "201.0.1"
+version = "201.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic" },

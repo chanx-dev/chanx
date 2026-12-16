@@ -1,3 +1,9 @@
+## v201.0.2 (2026-12-16)
+
+### Perf
+
+- start handler tasks on the loop again, eager start was slower on a live server
+
 ## v201.0.1 (2026-12-16)
 
 ### Perf
