@@ -672,9 +672,7 @@ class ChanxWebsocketConsumerMixin(Generic[ReceiveEvent]):
             if message_action not in self.all_log_ignored_actions:
                 await logger.ainfo("Websocket received")
 
-        self._track_handler(
-            create_task(self.handle_json(content, **kwargs), eager=True)
-        )
+        self._track_handler(create_task(self.handle_json(content, **kwargs)))
 
         if token is not None:
             structlog.contextvars.reset_contextvars(**token)
@@ -1135,9 +1133,7 @@ class ChanxWebsocketConsumerMixin(Generic[ReceiveEvent]):
 
         if self.should_camelize:
             message_data = humps.decamelize(message_data)
-        self._track_handler(
-            create_task(self._route_to_topic(envelope, message_data), eager=True)
-        )
+        self._track_handler(create_task(self._route_to_topic(envelope, message_data)))
 
     async def _route_to_topic(
         self, envelope: Envelope, message_data: dict[str, Any]
