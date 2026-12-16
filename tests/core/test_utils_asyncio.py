@@ -1,3 +1,5 @@
+import asyncio
+import sys
 from asyncio import Task
 from contextvars import Context
 from typing import Any
@@ -105,3 +107,34 @@ class TestAsyncUtils:
         # Wait for the task to complete and verify the result
         result = await task
         assert result == "result"
+
+    @pytest.mark.asyncio
+    async def test_create_task_eager_runs_to_first_suspension(self) -> None:
+        """An eager task starts inside the call on Python 3.12+, and is tracked."""
+        steps: list[str] = []
+
+        async def coro() -> str:
+            steps.append("started")
+            await asyncio.sleep(0)
+            steps.append("finished")
+            return "done"
+
+        task = create_task(coro(), eager=True)
+
+        assert steps == (["started"] if sys.version_info >= (3, 12) else [])
+        assert task in global_background_tasks
+        assert await task == "done"
+        assert steps == ["started", "finished"]
+
+    @pytest.mark.asyncio
+    async def test_create_task_eager_that_never_suspends(self) -> None:
+        """An eager task that finishes at once still leaves the tracking set."""
+
+        async def coro() -> str:
+            return "done"
+
+        task = create_task(coro(), eager=True)
+
+        assert await task == "done"
+        await asyncio.sleep(0)
+        assert task not in global_background_tasks

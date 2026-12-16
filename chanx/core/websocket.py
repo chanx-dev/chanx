@@ -29,7 +29,7 @@ from asgiref.sync import async_to_sync
 from pydantic import Field, TypeAdapter, ValidationError
 from typing_extensions import TypeVar
 
-from chanx.constants import COMPLETE_ACTIONS, ENVELOPE_VERSION
+from chanx.constants import COMPLETE_ACTIONS, ENVELOPE_FIELDS, ENVELOPE_VERSION
 from chanx.core.authenticator import BaseAuthenticator
 from chanx.core.config import config
 from chanx.core.decorators import event_handler
@@ -70,6 +70,8 @@ if TYPE_CHECKING:
     from chanx.core.topic import Topic
 
 ReceiveEvent = TypeVar("ReceiveEvent", bound=BaseMessage, default=BaseMessage)
+
+_BARE_ENVELOPE = Envelope()
 
 _TOPIC_ERROR_TYPES = {
     TopicErrorReason.UNKNOWN_TOPIC: ErrorType.UNKNOWN_TOPIC,
@@ -670,7 +672,9 @@ class ChanxWebsocketConsumerMixin(Generic[ReceiveEvent]):
             if message_action not in self.all_log_ignored_actions:
                 await logger.ainfo("Websocket received")
 
-        self._track_handler(create_task(self.handle_json(content, **kwargs)))
+        self._track_handler(
+            create_task(self.handle_json(content, **kwargs), eager=True)
+        )
 
         if token is not None:
             structlog.contextvars.reset_contextvars(**token)
@@ -1099,17 +1103,20 @@ class ChanxWebsocketConsumerMixin(Generic[ReceiveEvent]):
 
     async def receive_json(self, content: dict[str, Any], **kwargs: Any) -> None:
         """Route a frame to its topic, or to this consumer's own handlers."""
-        try:
-            envelope = Envelope.model_validate(content)
-        except ValidationError as e:
-            token = current_input.set(content)
+        if type(content) is dict and ENVELOPE_FIELDS.isdisjoint(content):
+            envelope = _BARE_ENVELOPE
+            message_data = content
+        else:
             try:
-                await self.handle_validation_error(e)
-            finally:
-                current_input.reset(token)
-            return
-
-        message_data = strip_envelope(content)
+                envelope = Envelope.model_validate(content)
+            except ValidationError as e:
+                token = current_input.set(content)
+                try:
+                    await self.handle_validation_error(e)
+                finally:
+                    current_input.reset(token)
+                return
+            message_data = strip_envelope(content)
         topic = envelope.topic
 
         if topic is None and self.default_topic is not None:
@@ -1128,7 +1135,9 @@ class ChanxWebsocketConsumerMixin(Generic[ReceiveEvent]):
 
         if self.should_camelize:
             message_data = humps.decamelize(message_data)
-        self._track_handler(create_task(self._route_to_topic(envelope, message_data)))
+        self._track_handler(
+            create_task(self._route_to_topic(envelope, message_data), eager=True)
+        )
 
     async def _route_to_topic(
         self, envelope: Envelope, message_data: dict[str, Any]

@@ -59,6 +59,7 @@ def create_task(
     background_tasks: set[asyncio.Task[Any]] | None = None,
     name: str | None = None,
     context: Context | None = None,
+    eager: bool = False,
 ) -> asyncio.Task[T]:
     """
     Creates an asyncio task with proper cleanup and tracking.
@@ -73,6 +74,8 @@ def create_task(
         name: Optional name for the task
         context: Optional context for the task. Only used in Python 3.11 and above.
          In Python 3.10, this parameter is accepted but ignored.
+        eager: Run the coroutine up to its first suspension before returning,
+         on Python 3.12 and above.
 
     Returns:
         The created asyncio task
@@ -84,7 +87,16 @@ def create_task(
     if sys.version_info >= (3, 11):  # pragma: no cover  # Python 3.11+ specific code
         kwargs["context"] = context
 
-    task: asyncio.Task[T] = asyncio.create_task(wrap_task(coro), **kwargs)
+    task: asyncio.Task[T]
+    if sys.version_info >= (3, 12) and eager:  # pragma: no cover
+        task = asyncio.Task(
+            wrap_task(coro),
+            loop=asyncio.get_running_loop(),
+            eager_start=True,
+            **kwargs,
+        )
+    else:
+        task = asyncio.create_task(wrap_task(coro), **kwargs)
     if background_tasks is None:
         background_tasks = global_background_tasks
 
