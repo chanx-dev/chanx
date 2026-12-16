@@ -124,7 +124,7 @@ license = {file = "LICENSE"}
 name = "chanx"
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
-version = "201.0.0"
+version = "201.0.1"
 
 [project.optional-dependencies]
 channels = [

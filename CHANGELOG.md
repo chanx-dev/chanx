@@ -1,3 +1,9 @@
+## v201.0.1 (2026-12-16)
+
+### Perf
+
+- start handler tasks eagerly, and skip envelope validation for a frame without one
+
 ## v201.0.0 (2026-12-15)
 
 No code changes since v2.15.1. The version number now carries the chanx contract in the
